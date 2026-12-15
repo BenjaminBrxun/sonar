@@ -1,8 +1,6 @@
 import React, {useEffect, useState} from "react";
 import "./ListComponent.scss"
 import EventCardModule from "../../modules/EventCardModule/EventCardModule.jsx";
-import eventCardImagePark from "../../../assets/images/event-mocks/park.png";
-import {usePageContext} from "vike-react/usePageContext";
 import {navigate} from "vike/client/router";
 
 
@@ -18,7 +16,6 @@ function format_date_to_text(eventdate) {
 
 
 export function ListComponent({link, isFav}) {
-    const [loadedLink] = useState(null);
     const [events, setEvents] = useState([]);
 
     useEffect(() => {
