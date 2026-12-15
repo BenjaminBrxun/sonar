@@ -119,7 +119,7 @@ export function FilterComponent({onCloseClick}) {
         }
 
         localStorage.setItem("eventFilter", JSON.stringify(eventFilter));
-        const filterUrl = `http://localhost:8081/api/v1/events/filter?${queryParams.toString()}`;
+        const filterUrl = `/api/v1/events/filter?${queryParams.toString()}`;
         await navigate(`/list?link=${encodeURIComponent(filterUrl)}`);
     }
 

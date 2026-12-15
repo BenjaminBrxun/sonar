@@ -23,7 +23,7 @@ export function ListComponent({link, isFav}) {
 
     useEffect(() => {
         if(isFav) {
-            link = "http://localhost:8081/api/v1/user/favourites?email=" + localStorage.getItem("email");
+            link = "/api/v1/user/favourites?email=" + localStorage.getItem("email");
             if(localStorage.getItem("email") === null) {
                 navigate("/profile");
             }

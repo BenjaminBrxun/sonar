@@ -1,20 +1,24 @@
-### build environment ###
-FROM node:18-alpine AS build
+# --- Stage 1: Build ---
+FROM node:22-alpine AS builder
+WORKDIR /build
 
-# Set the working directory inside the container
-WORKDIR /app
+# Abhängigkeiten in separatem Cache-Layer installieren
+COPY package.json package-lock.json ./
+RUN npm ci
 
-# Copy package.json and package-lock.json
-COPY package*.json ./
-# Install dependencies
-RUN npm install
-
-# Copy the rest of your application files
+# Quellcode kopieren und Produktions-Bundle erstellen
 COPY . .
+RUN npm run build
 
+# --- Stage 2: Gehärtete Laufzeitumgebung (Non-Root Nginx) ---
+FROM nginx/nginx-unprivileged:1.30-alpine AS runtime
 
-# Expose Vite/Vike default port
-EXPOSE 3000
+# Eigene Server-Konfiguration und statisches Build-Ergebnis übernehmen
+COPY --chown=101:101 nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder --chown=101:101 /build/dist /usr/share/nginx/html
 
-# Start the development server
-CMD ["npm", "run", "dev"]
+# Sicherheitshalber explizit Non-Root-Benutzer (nginx = UID 101) setzen
+USER 101:101
+EXPOSE 8080
+
+CMD ["nginx", "-g", "daemon off;"]

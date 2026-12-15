@@ -144,3 +144,7 @@ mosquitto.db
 
 #Env Ordner
 sonar/env/
+
+.env/
+*.env
+!.env.example
