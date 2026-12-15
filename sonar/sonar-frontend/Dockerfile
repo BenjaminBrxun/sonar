@@ -13,6 +13,9 @@ RUN npm run build
 # --- Stage 2: Gehärtete Laufzeitumgebung (Non-Root Nginx) ---
 FROM nginx/nginx-unprivileged:1.30-alpine AS runtime
 
+USER root
+RUN apk update && apk upgrade --no-cache
+
 # Eigene Server-Konfiguration und statisches Build-Ergebnis übernehmen
 COPY --chown=101:101 nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder --chown=101:101 /build/dist /usr/share/nginx/html

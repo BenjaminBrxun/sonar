@@ -14,6 +14,9 @@ RUN mvn clean package -DskipTests -B
 FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
 
+# Alpine-Systempakete patchen (schließt OS-CVEs in OpenSSL, BusyBox und SQLite)
+RUN apk update && apk upgrade --no-cache
+
 # Dedizierten Non-Root-Benutzer anlegen
 RUN addgroup -g 10001 -S appgroup && \
     adduser -u 10001 -S appuser -G appgroup
