@@ -80,6 +80,9 @@ jobs:
           load: true
           tags: |
             ${{ env.BACKEND_IMAGE }}:${{ github.sha }}
+          pull: true
+          build-args: |
+            OS_PATCH_REV=${{ github.run_id }}-${{ github.run_attempt }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
 
@@ -90,6 +93,9 @@ jobs:
           load: true
           tags: |
             ${{ env.FRONTEND_IMAGE }}:${{ github.sha }}
+          pull: true
+          build-args: |
+            OS_PATCH_REV=${{ github.run_id }}-${{ github.run_attempt }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
 

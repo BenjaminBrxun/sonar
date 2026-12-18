@@ -14,7 +14,8 @@ RUN npm run build
 FROM nginx/nginx-unprivileged:1.30-alpine AS runtime
 
 USER root
-RUN apk update && apk upgrade --no-cache
+ARG OS_PATCH_REV=local
+RUN echo "os-patch-rev=${OS_PATCH_REV}" > /dev/null && apk update && apk upgrade --no-cache
 
 # Eigene Server-Konfiguration und statisches Build-Ergebnis übernehmen
 COPY --chown=101:101 nginx/default.conf /etc/nginx/conf.d/default.conf
