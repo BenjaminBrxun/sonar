@@ -1,0 +1,120 @@
+
+services:
+  sonar-db:
+    image: postgres:17-alpine
+    container_name: sonar-db
+    env_file:
+      - ${SONAR_ENV_FILE:-/srv/docks/sonar/credentials.env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    volumes:
+      - sonar_db_data:/var/lib/postgresql/data
+    networks:
+      - backend-net
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1024m
+    restart: unless-stopped
+
+  mqtt-broker:
+    image: eclipse-mosquitto:2.1.4-alpine
+    container_name: mqtt-broker
+    user: "1883:1883"
+    read_only: true
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 1883 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - backend-net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    restart: unless-stopped
+
+  sonar-backend:
+    image: ghcr.io/benjaminbrxun/sonar-backend:${IMAGE_TAG:?IMAGE_TAG must be set}
+    container_name: sonar-backend
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,nosuid
+    env_file:
+      - ${SONAR_ENV_FILE:-/srv/docks/sonar/credentials.env}
+    environment:
+      MQTT_SERVER_URI: "tcp://mqtt-broker:1883"
+      CORS_ALLOWED_ORIGINS_SONAR_FRONTEND_URL: "${SONAR_FRONTEND_ORIGIN:-http://172.22.184.10:8080}"
+    depends_on:
+      sonar-db:
+        condition: service_healthy
+      mqtt-broker:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8081 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - frontend-net
+      - backend-net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1536m
+    restart: unless-stopped
+
+  sonar-frontend:
+    image: ghcr.io/benjaminbrxun/sonar-frontend:${IMAGE_TAG:?IMAGE_TAG must be set}
+    container_name: sonar-frontend
+    user: "101:101"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+      - /var/cache/nginx:size=64m,noexec,nosuid
+    depends_on:
+      sonar-backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    ports:
+      - "8080:8080"
+    networks:
+      - frontend-net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    restart: unless-stopped
+
+networks:
+  frontend-net:
+    driver: bridge
+  backend-net:
+    driver: bridge
+    internal: true
+
+volumes:
+  sonar_db_data:

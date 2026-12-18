@@ -19,7 +19,7 @@ export function DetailComponent({eventId}) {
     let bookmarked = false;
     useEffect(() => {
         if (eventId !== null && eventId !== undefined) {
-            fetch(`http://localhost:8081/api/v1/event/${eventId}`)
+            fetch(`/api/v1/event/${eventId}`)
                 .then(res => res.json())
                 .then(data => {
                     document.getElementById("label-date").innerHTML = dateToDateSpan(data.startDate)[0];
@@ -64,7 +64,7 @@ export function DetailComponent({eventId}) {
                 bookmarkedEvents.push(parseInt(eventId));
                 document.getElementById(parseInt(eventId)).className = "detail-sonar-eventcard_top-icon bookmarked"
                 localStorage.setItem("bookmarks", JSON.stringify(bookmarkedEvents));
-                const link = "http://localhost:8081/api/v1/user/favourites/add?email=" + localStorage.getItem("email") + "&eventId=" + parseInt(eventId);
+                const link = "/api/v1/user/favourites/add?email=" + localStorage.getItem("email") + "&eventId=" + parseInt(eventId);
                 fetch(link, {method: "POST"})
                     .catch(err => console.log("Event konnte nicht gespeichert werden:" +
                         " " + err.message));
@@ -74,7 +74,7 @@ export function DetailComponent({eventId}) {
                 const newBookmarks = bookmarkedEvents.filter(ev => ev !== parseInt(eventId));
                 localStorage.setItem("bookmarks", JSON.stringify(newBookmarks));
                 console.log(localStorage.getItem("bookmarks"));
-                const link = "http://localhost:8081/api/v1/user/favourites/remove?email=" + localStorage.getItem("email") + "&eventId=" + parseInt(eventId);
+                const link = "/api/v1/user/favourites/remove?email=" + localStorage.getItem("email") + "&eventId=" + parseInt(eventId);
                 fetch(link, {method: "POST"})
                     .catch(err => console.log("Event konnte nicht aus den Favoriten entfernt werden:" +
                         " " + err.message));
@@ -153,7 +153,7 @@ export function DetailComponent({eventId}) {
                     <CardMedia className="detail-sonar-eventcard_media"
                                component="img"
                                alt="family"
-                               src={`http://localhost:8081/images/${event.image ? event.image : 'placeholder.png'}`}
+                               src={`/images/${event.image ? event.image : 'placeholder.png'}`}
                     />
                     <div className="detail-sonar-eventcard_header">
                         <CardActions className="detail-sonar-eventcard_top-icons">

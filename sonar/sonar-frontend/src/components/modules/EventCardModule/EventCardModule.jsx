@@ -62,7 +62,7 @@ export default function EventCardModule({title, date, date_text, costs, image, r
                 bookmarkedEvents.push(id);
                 document.getElementById(id).className = "sonar-eventcard_top-icon bookmarked"
                 localStorage.setItem("bookmarks", JSON.stringify(bookmarkedEvents));
-                const link = "http://localhost:8081/api/v1/user/favourites/add?email=" + localStorage.getItem("email") + "&eventId=" + id;
+                const link = "/api/v1/user/favourites/add?email=" + localStorage.getItem("email") + "&eventId=" + id;
                 fetch(link, {method: "POST"})
                     .catch(err => console.log("Event konnte nicht gespeichert werden:" +
                         " " + err.message));
@@ -72,7 +72,7 @@ export default function EventCardModule({title, date, date_text, costs, image, r
                 const newBookmarks = bookmarkedEvents.filter(ev => ev !== id);
                 localStorage.setItem("bookmarks", JSON.stringify(newBookmarks));
                 console.log(localStorage.getItem("bookmarks"));
-                const link = "http://localhost:8081/api/v1/user/favourites/remove?email=" + localStorage.getItem("email") + "&eventId=" + id;
+                const link = "/api/v1/user/favourites/remove?email=" + localStorage.getItem("email") + "&eventId=" + id;
                 fetch(link, {method: "POST"})
                     .catch(err => console.log("Event konnte nicht aus den Favoriten entfernt werden:" +
                         " " + err.message));
@@ -98,7 +98,7 @@ export default function EventCardModule({title, date, date_text, costs, image, r
                     <CardMedia className="sonar-eventcard_media"
                                component="img"
                                alt="family"
-                               src={`http://localhost:8081/images/${image}`}
+                               src={`/images/${image}`}
                     />
                     <div className="sonar-eventcard_header">
                         <CardActions className="sonar-eventcard_top-icons">

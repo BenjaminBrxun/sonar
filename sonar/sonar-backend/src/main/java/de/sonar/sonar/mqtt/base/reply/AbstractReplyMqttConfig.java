@@ -12,45 +12,23 @@ import org.springframework.messaging.MessageHandler;
 
 /**
  * Abstract configuration class for MQTT reply handling.
- * <p>
- * Provides base configuration for MQTT message-driven channel adapters
- * to handle request-reply patterns in MQTT communication.
- *
- * @see AbstractMqttReplyService
  */
 public abstract class AbstractReplyMqttConfig {
 
-    /**
-     * Represents the name of the application.
-     * <p>
-     * It is used to construct unique MQTT client identifiers and ensure proper message routing in the MQTT
-     * request-reply pattern.
-     */
     @Value("${spring.application.name}")
     private String applicationName;
 
-    /**
-     * The MQTT topic to be used for this configuration
-     */
+    @Value("${mqtt.auto-startup:true}")
+    private boolean autoStartup;
+
     protected abstract String getTopic();
 
     // 2. Inbound: Request
 
-    /**
-     * Creates a message channel for incoming MQTT requests.
-     *
-     * @return A DirectChannel instance for handling inbound MQTT request messages
-     */
     public MessageChannel mqttRequestInboundChannel() {
         return new DirectChannel();
     }
 
-    /**
-     * Configures the integration flow for incoming MQTT requests.
-     *
-     * @param mqttRequestInbound The MQTT message-driven channel adapter for incoming requests
-     * @return An IntegrationFlow instance that routes messages from the adapter to the inbound channel
-     */
     public IntegrationFlow mqttRequestInboundFlow(
             MqttPahoMessageDrivenChannelAdapter mqttRequestInbound) {
         return IntegrationFlow.from(mqttRequestInbound)
@@ -58,13 +36,6 @@ public abstract class AbstractReplyMqttConfig {
                 .get();
     }
 
-    /**
-     * Creates and configures a message-driven channel adapter for incoming MQTT requests.
-     *
-     * @param factory   The MQTT client factory to create MQTT clients
-     * @param converter The JSON converter for MQTT message conversion
-     * @return A configured MqttPahoMessageDrivenChannelAdapter for handling incoming requests
-     */
     public MqttPahoMessageDrivenChannelAdapter mqttRequestInbound(
             MqttPahoClientFactory factory,
             JsonPahoMessageConverter converter) {
@@ -72,39 +43,22 @@ public abstract class AbstractReplyMqttConfig {
                 new MqttPahoMessageDrivenChannelAdapter(
                         applicationName + "_requestReceiverClient_" + getTopic(), factory, "request/topic/" + getTopic());
         adapter.setConverter(converter);
+        adapter.setAutoStartup(autoStartup);
         return adapter;
     }
 
     // 3. Outbound: Response
 
-    /**
-     * Creates a message channel for outgoing MQTT replies.
-     *
-     * @return A DirectChannel instance for handling outbound MQTT reply messages
-     */
     public MessageChannel mqttReplyOutboundChannel() {
         return new DirectChannel();
     }
 
-    /**
-     * Configures the integration flow for outgoing MQTT replies.
-     *
-     * @param mqttReplyOutbound The message handler for outgoing replies
-     * @return An IntegrationFlow instance that routes messages to the outbound handler
-     */
     public IntegrationFlow mqttReplyOutboundFlow(MessageHandler mqttReplyOutbound) {
         return IntegrationFlow.from(mqttReplyOutboundChannel())
                 .handle(mqttReplyOutbound)
                 .get();
     }
 
-    /**
-     * Creates and configures a message handler for outgoing MQTT replies.
-     *
-     * @param factory   The MQTT client factory to create MQTT clients
-     * @param converter The JSON converter for MQTT message conversion
-     * @return A configured MqttPahoMessageHandler for sending replies
-     */
     public MessageHandler mqttReplyOutbound(
             MqttPahoClientFactory factory,
             JsonPahoMessageConverter converter) {

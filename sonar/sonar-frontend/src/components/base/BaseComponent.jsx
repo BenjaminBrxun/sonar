@@ -3,7 +3,7 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import React from "react";
 import {navigate} from "vike/client/router";
 
-export function BaseComponent({sendDataToParent}) {
+export function BaseComponent() {
 
 
     async function goToIndex() {
