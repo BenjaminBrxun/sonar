@@ -4,7 +4,7 @@ services:
     image: postgres:17-alpine
     container_name: sonar-db
     env_file:
-      - .env/credentials.env
+      - ${SONAR_ENV_FILE:-/srv/docks/sonar/credentials.env}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
@@ -57,7 +57,7 @@ services:
     tmpfs:
       - /tmp:size=128m,nosuid
     env_file:
-      - .env/credentials.env
+      - ${SONAR_ENV_FILE:-/srv/docks/sonar/credentials.env}
     environment:
       MQTT_SERVER_URI: "tcp://mqtt-broker:1883"
       CORS_ALLOWED_ORIGINS_SONAR_FRONTEND_URL: "${SONAR_FRONTEND_ORIGIN:-http://172.22.184.10:8080}"
