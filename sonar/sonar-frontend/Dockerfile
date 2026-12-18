@@ -17,9 +17,13 @@ USER root
 ARG OS_PATCH_REV=local
 RUN echo "os-patch-rev=${OS_PATCH_REV}" > /dev/null && apk update && apk upgrade --no-cache
 
-# Eigene Server-Konfiguration und statisches Build-Ergebnis übernehmen
+# Mitgelieferte Nginx-Standarddateien entfernen (kein "Welcome to nginx!"-Fallback)
+RUN rm -rf /usr/share/nginx/html/*
+
+# Eigene Server-Konfiguration und ausschließlich statisches Client-Build übernehmen
 COPY --chown=101:101 nginx/default.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder --chown=101:101 /build/dist /usr/share/nginx/html
+COPY --from=builder --chown=101:101 /build/dist/client /usr/share/nginx/html
+RUN test -f /usr/share/nginx/html/list/index.html || test -f /usr/share/nginx/html/list.html
 
 # Sicherheitshalber explizit Non-Root-Benutzer (nginx = UID 101) setzen
 USER 101:101
